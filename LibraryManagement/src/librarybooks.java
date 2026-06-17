@@ -1,20 +1,18 @@
-import java.sql.*; // 1. 이 줄이 맨 위에 꼭 있어야 합니다!
+import java.sql.*;
 
 public class librarybooks {
-    // 2. 반드시 아래처럼 'public void selectAllBooks() {' 로 시작해야 합니다.
     public void selectAllBooks() {
         String url = "jdbc:mariadb://192.168.100.20:3306/library";
-        String user = "root";
-        String password = "security";
 
-        // [보안 패치] 실행할 쿼리문을 미리 준비합니다.
+        // [보안 패치] DB 계정 정보를 소스코드에 직접 적지 않고 시스템 환경변수에서 안전하게 가져옵니다.
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+
         String sql = "SELECT * FROM books";
 
         try {
-            // 드라이버 로드
             Class.forName("org.mariadb.jdbc.Driver");
 
-            // [보안 패치] Statement 대신 안전한 PreparedStatement를 사용하도록 수정했습니다.
             try (Connection conn = DriverManager.getConnection(url, user, password);
                  PreparedStatement pstmt = conn.prepareStatement(sql);
                  ResultSet rs = pstmt.executeQuery()) {
