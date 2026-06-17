@@ -7,14 +7,17 @@ public class librarybooks {
         String user = "root";
         String password = "security";
 
+        // [보안 패치] 실행할 쿼리문을 미리 준비합니다.
+        String sql = "SELECT * FROM books";
+
         try {
             // 드라이버 로드
             Class.forName("org.mariadb.jdbc.Driver");
 
-            // 연결 및 조회
+            // [보안 패치] Statement 대신 안전한 PreparedStatement를 사용하도록 수정했습니다.
             try (Connection conn = DriverManager.getConnection(url, user, password);
-                 Statement stmt = conn.createStatement();
-                 ResultSet rs = stmt.executeQuery("SELECT * FROM books")) {
+                 PreparedStatement pstmt = conn.prepareStatement(sql);
+                 ResultSet rs = pstmt.executeQuery()) {
 
                 System.out.println("\n[ 도서 목록 조회 결과 ]");
                 System.out.println("--------------------------------------------------");
